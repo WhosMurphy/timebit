@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+.python-version
+
+# Data and caches (datasets are not redistributed; download from official sources)
+data/
+*.pt
+*.pth
+*.ckpt
+
+# Training / benchmark outputs
+logs/
+*/logs/
+*.log
+figures/
+inference_benchmark_results.csv
+
+# Inductor / torch.compile cache (can be 1+ GB)
+.torch_compile_cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local env
+.env
