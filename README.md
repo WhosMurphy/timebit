@@ -1,7 +1,7 @@
 # TimeBit
 
 Code release for the paper *TimeBit: Dual-Axis Quantization of Weight Value
-and Temporal Participation for Video Recognition*.
+and Temporal Participation for Video Recognition* (TMLR submission).
 
 TimeBit is an end-to-end 1.58-bit video recognition pipeline that adds a
 **time-axis** weight quantization complementary to BitNet's value-axis ternary
@@ -19,6 +19,35 @@ This repository contains:
   ConvLSTM) at matched parameter budget.
 - The inference latency benchmark (`scripts/inference_benchmark.py`).
 - The figure-generation script (`scripts/make_paper_figures.py`).
+
+---
+
+## Scope of this code release
+
+This repository reproduces the **storage-matched from-scratch experiments**
+from the paper:
+
+| What's here | Paper section |
+|---|---|
+| Four-baseline accuracy table (TimeBit / Pure BitNet / CNN+LSTM / ConvLSTM) | §4.2 (Table 1, top block) |
+| Cross-dataset active-fraction saving (motion vs. static) | §4.3 (Table 2) |
+| Mechanism stability across 3 seeds | §4.4 |
+| Frontend-necessity ablation (Conv vs. flatten BitLinear) | §8.1 (Table 3) |
+| Learnable trigger threshold ablation | §8.2 (Table 4) |
+| Inference latency benchmark | §4.6 |
+
+The following paper experiments require code not yet in this release; they
+will be included in a follow-up release alongside the v3 paper revision:
+
+- **Pretrained-frontend lift** (§4.5, Contribution 2): TimeBit head on top of
+  a frozen ImageNet-pretrained ResNet-18 frontend, lifting UCF101 to
+  $61.28 \pm 0.40\%$ and HMDB51 to $29.08 \pm 0.50\%$.
+- **FP8 / NVFP4 activation-axis quantization** (Appendix F): KTH 4-cell
+  ablation and UCF101 / HMDB51 multi-seed confirmation.
+- **3D CNN reference baseline** (§4.2, Table 1 bottom block).
+- **Tier-hyperparameter sweep** (Appendix A) on KTH.
+- **BitNet b1.58 recipe transfer** (Appendix B) on KTH.
+- **ViT diagnostic** (Appendix C).
 
 ---
 
@@ -53,7 +82,7 @@ After download, extract each dataset into `data/<dataset_name>/` (e.g.,
 
 ---
 
-## Reproducing the main results
+## Reproducing the storage-matched UCF101 result
 
 The headline UCF101 multi-seed result (3 seeds, 240 KB end-to-end 1.58-bit
 model, $30.20 \pm 1.71\%$ best test accuracy, $25.97 \pm 0.75\%$ relative
@@ -99,6 +128,16 @@ python ucf101/train_ucf101_v2_linear.py --epochs 20 --batch_size 16 --seed 0 --u
 python ucf101/train_ucf101_v2_conv.py \
     --epochs 20 --batch_size 16 --seed 0 --use_optim_compile \
     --quantize_conv --learnable_threshold
+```
+
+**Per-weight vs. per-neuron tier sharing** (UCF11):
+
+```bash
+# Per-weight default (Contribution 4 baseline)
+python ucf11/train_ucf11_v2_conv.py --epochs 30 --batch_size 16 --seed 0 --use_optim_compile --quantize_conv
+
+# Per-neuron variant (loses 11 pp single-seed)
+python ucf11/train_ucf11_v2_conv.py --epochs 30 --batch_size 16 --seed 0 --use_optim_compile --quantize_conv --per_neuron_tier
 ```
 
 ---
@@ -151,7 +190,7 @@ timebit/
 ## Citation
 
 ```bibtex
-% (BibTeX entry will be added with the camera-ready version)
+% (BibTeX entry will be added after acceptance)
 ```
 
 ## License
